@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮Link Up Play Games🕹️</title>
+    <style>
+        :root {
+            --primary: #00ff00; /* Verde Neon da sua planilha */
+            --bg: #050505;
+            --card-bg: #121212;
+            --text: #ffffff;
+            --accent: #1a1a1a;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Header Estilo Gamer */
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(180deg, #111 0%, var(--bg) 100%);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 3.5rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+        }
+
+        .hero-tagline {
+            font-size: 1.2rem;
+            margin-top: 15px;
+            color: #888;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Container de Busca */
+        .search-section {
+            max-width: 700px;
+            margin: -30px auto 40px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 18px 25px;
+            border-radius: 50px;
+            border: 2px solid #333;
+            background: #111;
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        #searchInput:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            background: #151515;
+        }
+
+        /* Grid de Jogos */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 20px 40px 80px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid #222;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .card-img-container {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            background: #222;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover .card-img {
+            transform: scale(1.1);
+        }
+
+        .card-content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            margin: 0 0 12px 0;
+            color: #fff;
+        }
+
+        .game-desc {
+            font-size: 0.95rem;
+            color: #aaa;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #222;
+        }
+
+        .meta-item {
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .players { color: #3498db; }
+        .level { color: #f1c40f; }
+
+        /* Botão Jogar */
+        .btn-play {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: #000;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 800;
+            border-radius: 12px;
+            text-transform: uppercase;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
+
+        .btn-play:hover {
+            background: #00ff44;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            transform: scale(1.02);
+        }
+
+        /* Mensagem de erro/vazio */
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px;
+            color: #555;
+            font-size: 1.2rem;
+        }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.2rem; }
+            .game-grid { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🎮Link Up Play Games🕹️</h1>
+        <p class="hero-tagline">Jogue Agora • Se Divirta Sem Anúncios</p>
+    </header>
+
+    <section class="search-section">
+        <input type="text" id="searchInput" placeholder="Buscar por nome, nível ou descrição...">
+    </section>
+
+    <main class="game-grid" id="gameContainer">
+        </main>
+
+    <script>
+        // URL da sua planilha publicada como CSV
+        const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT_A_xmYp6cs6xaERSp6sXxgsBMY649-cBLHZlpB9fwrdBGb01fRKyLyCFAXZnSnXqF_neT6ITHx7_g/pub?gid=0&single=true&output=csv';
+       
+        let gamesData = [];
+
+        // Função para embaralhar a lista (Aleatório)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Função para buscar os dados do Google Sheets
+        async function loadGames() {
+            try {
+                const response = await fetch(csvUrl);
+                const csvText = await response.text();
+               
+                // Converte as linhas do CSV em objetos
+                const lines = csvText.split('\n').slice(1); // Pula o cabeçalho
+               
+                gamesData = lines.map(line => {
+                    // Regex para separar por vírgula mas ignorar vírgulas dentro de aspas
+                    const parts = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                    return {
+                        img: parts[0]?.replace(/"/g, '').trim(),
+                        nome: parts[1]?.replace(/"/g, '').trim(),
+                        desc: parts[2]?.replace(/"/g, '').trim(),
+                        jogadores: parts[3]?.replace(/"/g, '').trim(),
+                        nivel: parts[4]?.replace(/"/g, '').trim(),
+                        link: parts[5]?.replace(/"/g, '').trim()
+                    };
+                }).filter(game => game.nome); // Remove linhas em branco
+
+                // Aplica a ordem aleatória
+                shuffleArray(gamesData);
+               
+                renderGames(gamesData);
+            } catch (err) {
+                console.error("Erro ao carregar os jogos:", err);
+                document.getElementById('gameContainer').innerHTML = "<p>Erro ao carregar jogos. Verifique a conexão.</p>";
+            }
+        }
+
+        // Função para criar os cards na tela
+        function renderGames(list) {
+            const container = document.getElementById('gameContainer');
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="no-results">Nenhum jogo encontrado...</div>';
+                return;
+            }
+
+            list.forEach(game => {
+                const cardHtml = `
+                    <article class="card">
+                        <div class="card-img-container">
+                            <img src="${game.img}" class="card-img" alt="${game.nome}" onerror="this.src='https://via.placeholder.com/400x250/222/00ff00?text=LINK+UP+GAMES'">
+                        </div>
+                        <div class="card-content">
+                            <h2 class="game-title">${game.nome}</h2>
+                            <p class="game-desc">${game.desc}</p>
+                            <div class="game-meta">
+                                <span class="meta-item players">👥 ${game.jogadores}</span>
+                                <span class="meta-item level">🎯 ${game.nivel}</span>
+                            </div>
+                            <a href="${game.link}" target="_blank" class="btn-play">JOGAR AGORA</a>
+                        </div>
+                    </article>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        // Lógica de Busca em tempo real
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = gamesData.filter(g =>
+                g.nome.toLowerCase().includes(term) ||
+                g.desc.toLowerCase().includes(term) ||
+                g.nivel.toLowerCase().includes(term) ||
+                g.jogadores.toLowerCase().includes(term)
+            );
+            renderGames(filtered);
+        });
+
+        // Inicia o processo
+        loadGames();
+    </script>
+</body>
+</html>
+
+ 
